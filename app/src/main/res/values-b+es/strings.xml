@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Mensajeador</string>
+    <string name="biometric_prompt_title">Use biometricos para acceder al servicio</string>
+    <string name="login_failed">Ha fallado el inicio de sesión</string>
+    <string name="welcome">Bienvenide !</string>
+    <string name="invalid_username">Nombre de usuario inválido</string>
+    <string name="prompt_totp">Código A2F</string>
+    <string name="prompt_username">Nombre de usuario</string>
+    <string name="prompt_password">Contraseña</string>
+</resources>
