@@ -3,37 +3,36 @@ package pn.mensajeador.mensajeador.ui.login
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import android.util.Patterns
-import pn.mensajeador.mensajeador.data.LoginRepository
 import pn.mensajeador.mensajeador.data.Result
 
 import pn.mensajeador.mensajeador.R
+import pn.mensajeador.mensajeador.data.LoginDataSource
 
-class LoginViewModel(private val loginRepository: LoginRepository) : ViewModel() {
+class LoginViewModel(private val dataSource: LoginDataSource) : ViewModel() {
 
     private val _loginForm = MutableLiveData<LoginFormState>()
     val loginFormState: LiveData<LoginFormState> = _loginForm
 
-    private val _loginResult = MutableLiveData<LoginResult>()
-    val loginResult: LiveData<LoginResult> = _loginResult
-
-    fun login(username: String, password: String) {
+    fun login(username: String, password: String, totp: String, accountServer: String) {
         // can be launched in a separate asynchronous job
-        val result = loginRepository.login(username, password)
+        val result = dataSource.login(username, password, totp, accountServer)
 
-        if (result is Result.Success) {
-            _loginResult.value =
-                LoginResult(success = LoggedInUserView(displayName = result.data.displayName))
+        if (result is Result.SuccessReauth || result is Result.SuccessLogin) {
+            // Check if account is new to the device
+            // If new, prompt user to indicate whether to make this account default
+            // Send to chat screen
         } else {
-            _loginResult.value = LoginResult(error = R.string.login_failed)
+            // Render an error to the user — login failed
         }
     }
 
-    fun loginDataChanged(username: String, password: String) {
+    fun loginDataChanged(username: String, password: String, totp: String) {
         if (!isUserNameValid(username)) {
             _loginForm.value = LoginFormState(usernameError = R.string.invalid_username)
         } else if (!isPasswordValid(password)) {
             _loginForm.value = LoginFormState(passwordError = R.string.invalid_password)
+        } else if (!isTOTPValid(totp)) {
+            _loginForm.value = LoginFormState(totpError = 1)
         } else {
             _loginForm.value = LoginFormState(isDataValid = true)
         }
@@ -41,15 +40,15 @@ class LoginViewModel(private val loginRepository: LoginRepository) : ViewModel()
 
     // A placeholder username validation check
     private fun isUserNameValid(username: String): Boolean {
-        return if (username.contains('@')) {
-            Patterns.EMAIL_ADDRESS.matcher(username).matches()
-        } else {
-            username.isNotBlank()
-        }
+        return username.isNotBlank()
     }
 
     // A placeholder password validation check
     private fun isPasswordValid(password: String): Boolean {
-        return password.length > 5
+        return password.isNotBlank()
+    }
+
+    private fun isTOTPValid(totp: String): Boolean {
+        return totp.length == 6
     }
 }

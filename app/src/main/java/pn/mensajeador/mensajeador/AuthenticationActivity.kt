@@ -11,7 +11,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricPrompt
+import com.fasterxml.jackson.databind.JsonNode
 import pn.mensajeador.mensajeador.ui.login.LoginActivity
+import pn.mensajeador.mensajeador.util.FileUtil
 
 class AuthenticationActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +49,7 @@ class AuthenticationActivity : AppCompatActivity() {
         val buttonClick = findViewById<Button>(R.id.prompt_biometric_authentication)
         buttonClick.setOnClickListener {
             val biometricManager = BiometricManager.from(this)
+            @Suppress("SwitchIntDef")
             when (biometricManager.canAuthenticate(BIOMETRIC_STRONG)) {
                 BiometricManager.BIOMETRIC_SUCCESS ->
                     biometricPrompt.authenticate(promptInfo)
@@ -68,7 +71,27 @@ class AuthenticationActivity : AppCompatActivity() {
     }
 
     fun afterAuthenticated() {
-        val intent = Intent(this, LoginActivity::class.java)
-        startActivity(intent)
+        // Read accounts.json file
+        val accountNode = FileUtil().readJsonNode(this, "accounts.json", true) ?:
+            FileUtil().mapper.createObjectNode().set("accounts", FileUtil().mapper.createArrayNode())
+
+        val accountNodeAccounts = accountNode.get("accounts")
+        val accountNodeDefault = accountNode.get("default")
+        val aNodeDefVal = if (accountNodeDefault.isInt) accountNodeDefault.asInt() else null
+
+        // Identify if the user has yet to log into any accounts
+        if (accountNodeAccounts.size() == 0) {
+            val intent = Intent(this, LoginActivity::class.java)
+            startActivity(intent)
+            return
+        }
+
+        if (aNodeDefVal == null || aNodeDefVal > accountNodeAccounts.size()) {
+            // Launch the account selection activity
+            return
+        }
+
+        // User has default
+        // Launch chat activity, passing accountNodeAccounts
     }
 }

@@ -10,4 +10,5 @@
     <string name="invalid_password">Password must be >5 characters</string>
     <string name="login_failed">"Login failed"</string>
     <string name="prompt_totp">One time password</string>
+    <string name="prompt_account_server">Account server (default: xclamate.com:443)</string>
 </resources>
